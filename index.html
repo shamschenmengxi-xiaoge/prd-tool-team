@@ -1,0 +1,1253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRD 工作台 · 团队版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --surface2: #f3f2ef;
+  --surface3: #eae9e4;
+  --border: #e4e3de;
+  --border2: #d4d2cb;
+  --text: #1a1916;
+  --text2: #5c5a54;
+  --text3: #9e9b93;
+  --accent: #1a56db;
+  --accent-bg: #eff4ff;
+  --accent-border: #c3d4fc;
+  --green: #057a55;
+  --green-bg: #f0fdf4;
+  --yellow: #92400e;
+  --yellow-bg: #fffbeb;
+  --red: #c81e1e;
+  --red-bg: #fef2f2;
+  --purple: #6c2bd9;
+
+  /* step accent colors */
+  --s1: #1a56db; --s1-bg: #eff4ff; --s1-border: #c3d4fc;
+  --s2: #6c2bd9; --s2-bg: #f5f3ff; --s2-border: #ddd6fe;
+  --s3: #057a55; --s3-bg: #f0fdf4; --s3-border: #bbf7d0;
+  --s4: #92400e; --s4-bg: #fffbeb; --s4-border: #fde68a;
+  --s5: #c81e1e; --s5-bg: #fef2f2; --s5-border: #fecaca;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', 'Noto Sans SC', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.layout { display: flex; height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 272px; min-width: 272px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  box-shadow: 1px 0 0 var(--border);
+}
+
+.sidebar-header {
+  padding: 20px 18px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.logo { display: flex; align-items: center; gap: 9px; margin-bottom: 3px; }
+.logo-icon {
+  width: 28px; height: 28px;
+  background: var(--text);
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; color: white; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+}
+.logo-text { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; }
+.logo-sub { font-size: 10px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-left: 37px; }
+
+/* CONFIG */
+.config-section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.config-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+.config-row { display: flex; align-items: center; gap: 6px; margin-bottom: 7px; }
+.config-row:last-of-type { margin-bottom: 0; }
+
+select, input[type="password"] {
+  flex: 1; height: 31px; padding: 0 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: inherit; font-size: 12px;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+}
+select:focus, input[type="password"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.08);
+}
+input[type="password"] { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+.status-row { display: flex; align-items: center; gap: 6px; margin-top: 7px; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border2); flex-shrink: 0; transition: background .3s; }
+.dot.ok { background: var(--green); }
+.dot.err { background: var(--red); }
+.status-text { font-size: 11px; color: var(--text3); flex: 1; }
+.status-text a { color: var(--accent); text-decoration: none; }
+.key-hint { font-size: 10px; color: var(--text3); margin-top: 5px; line-height: 1.5; }
+.key-hint a { color: var(--accent); text-decoration: none; }
+
+/* NAV */
+.nav { padding: 12px 10px; flex: 1; overflow-y: auto; }
+.nav-section-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; }
+
+.nav-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background .12s;
+  margin-bottom: 1px;
+  position: relative;
+}
+.nav-item:hover { background: var(--surface2); }
+.nav-item.active { background: var(--accent-bg); }
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 55%;
+  border-radius: 0 2px 2px 0;
+  background: var(--accent);
+}
+.nav-item[data-step="1"].active::before { background: var(--s1); }
+.nav-item[data-step="2"].active::before { background: var(--s2); }
+.nav-item[data-step="3"].active::before { background: var(--s3); }
+.nav-item[data-step="4"].active::before { background: var(--s4); }
+.nav-item[data-step="5"].active::before { background: var(--s5); }
+
+.nav-badge {
+  width: 20px; height: 20px;
+  border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700;
+  font-family: 'JetBrains Mono', monospace;
+  flex-shrink: 0;
+  transition: all .2s;
+  border: 1.5px solid var(--border);
+  color: var(--text3);
+  background: var(--surface);
+}
+.nav-item[data-step="1"].active .nav-badge,
+.nav-item[data-step="1"].done .nav-badge { background: var(--s1-bg); border-color: var(--s1-border); color: var(--s1); }
+.nav-item[data-step="2"].active .nav-badge,
+.nav-item[data-step="2"].done .nav-badge { background: var(--s2-bg); border-color: var(--s2-border); color: var(--s2); }
+.nav-item[data-step="3"].active .nav-badge,
+.nav-item[data-step="3"].done .nav-badge { background: var(--s3-bg); border-color: var(--s3-border); color: var(--s3); }
+.nav-item[data-step="4"].active .nav-badge,
+.nav-item[data-step="4"].done .nav-badge { background: var(--s4-bg); border-color: var(--s4-border); color: var(--s4); }
+.nav-item[data-step="5"].active .nav-badge,
+.nav-item[data-step="5"].done .nav-badge { background: var(--s5-bg); border-color: var(--s5-border); color: var(--s5); }
+
+.nav-content { flex: 1; }
+.nav-num { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; }
+.nav-name { font-size: 12px; font-weight: 500; color: var(--text2); }
+.nav-item.active .nav-name { color: var(--text); }
+.nav-check { font-size: 11px; color: var(--green); opacity: 0; font-weight: 600; }
+.nav-item.done .nav-check { opacity: 1; }
+
+/* DIVIDER */
+.nav-divider { height: 1px; background: var(--border); margin: 10px 8px; }
+
+/* MODE CHIPS */
+.mode-chips { padding: 0 10px 12px; display: flex; gap: 5px; flex-wrap: wrap; }
+.mode-chip {
+  font-size: 10px; font-weight: 500;
+  padding: 3px 8px; border-radius: 20px;
+  cursor: pointer; transition: all .15s;
+  border: 1px solid var(--border);
+  color: var(--text2); background: var(--surface);
+}
+.mode-chip:hover { background: var(--surface2); }
+.mode-chip.active { background: var(--text); color: white; border-color: var(--text); }
+
+/* PIPELINE */
+.pipeline-bar { padding: 10px 16px 14px; border-top: 1px solid var(--border); }
+.pipeline-label { font-size: 10px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.pipeline-track { display: flex; gap: 3px; }
+.p-seg { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background .4s; cursor: pointer; }
+.p-seg.done { background: var(--green); }
+.p-seg.active { background: var(--accent); }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  height: 54px; padding: 0 28px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 14px; font-weight: 600; }
+.topbar-sub { font-size: 12px; color: var(--text3); }
+.topbar-space { flex: 1; }
+
+.content {
+  flex: 1; overflow-y: auto; padding: 24px 28px;
+  scrollbar-width: thin; scrollbar-color: var(--border2) transparent;
+}
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  position: relative;
+}
+
+.card-top-bar { height: 3px; position: absolute; top: 0; left: 0; right: 0; }
+.bar-1 { background: linear-gradient(90deg, var(--s1), transparent); }
+.bar-2 { background: linear-gradient(90deg, var(--s2), transparent); }
+.bar-3 { background: linear-gradient(90deg, var(--s3), transparent); }
+.bar-4 { background: linear-gradient(90deg, var(--s4), transparent); }
+.bar-5 { background: linear-gradient(90deg, var(--s5), transparent); }
+
+.card-header {
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 12px;
+  padding-top: 20px;
+}
+
+.step-badge {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0; margin-top: 2px;
+}
+.badge-1 { background: var(--s1-bg); }
+.badge-2 { background: var(--s2-bg); }
+.badge-3 { background: var(--s3-bg); }
+.badge-4 { background: var(--s4-bg); }
+.badge-5 { background: var(--s5-bg); }
+
+.step-tag {
+  font-size: 10px; font-family: 'JetBrains Mono', monospace;
+  font-weight: 600; padding: 2px 7px; border-radius: 4px;
+  display: inline-block; margin-bottom: 4px; letter-spacing: 0.04em;
+}
+.stag-1 { background: var(--s1-bg); color: var(--s1); border: 1px solid var(--s1-border); }
+.stag-2 { background: var(--s2-bg); color: var(--s2); border: 1px solid var(--s2-border); }
+.stag-3 { background: var(--s3-bg); color: var(--s3); border: 1px solid var(--s3-border); }
+.stag-4 { background: var(--s4-bg); color: var(--s4); border: 1px solid var(--s4-border); }
+.stag-5 { background: var(--s5-bg); color: var(--s5); border: 1px solid var(--s5-border); }
+
+.step-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 3px; }
+.step-desc { font-size: 12px; color: var(--text2); line-height: 1.6; max-width: 540px; }
+
+/* IO */
+.io-grid {
+  display: grid; grid-template-columns: 1fr 24px 1fr;
+  align-items: start; padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  gap: 0;
+}
+.io-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; padding: 11px 13px; }
+.io-label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 7px; }
+.io-list { list-style: none; }
+.io-list li { font-size: 12px; color: var(--text2); padding: 2px 0; display: flex; align-items: baseline; gap: 5px; }
+.io-list li::before { content: '–'; color: var(--border2); flex-shrink: 0; }
+.io-arr { display: flex; align-items: center; justify-content: center; padding-top: 32px; color: var(--border2); font-size: 16px; }
+
+/* INSIGHT */
+.insight-strip {
+  margin: 0 22px;
+  padding: 9px 13px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: 0 0 7px 7px;
+  font-size: 12px; color: var(--text2); line-height: 1.6;
+  border-top: none;
+}
+.insight-strip strong { color: var(--accent); }
+
+/* WORKSPACE */
+.workspace { padding: 18px 22px; }
+.ws-top { font-size: 11px; font-weight: 500; color: var(--text2); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+
+textarea {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 12px 13px;
+  color: var(--text);
+  font-family: 'Noto Sans SC', 'Inter', sans-serif;
+  font-size: 13px; line-height: 1.7;
+  resize: vertical; min-height: 120px;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+  margin-bottom: 11px;
+}
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(26,86,219,.08);
+  background: var(--surface);
+}
+textarea::placeholder { color: var(--text3); }
+
+/* BUTTONS */
+.actions { display: flex; align-items: center; gap: 7px; }
+
+button {
+  height: 32px; padding: 0 14px;
+  border-radius: 6px;
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  cursor: pointer; border: none; transition: all .15s;
+  display: flex; align-items: center; gap: 5px;
+}
+
+.btn-run {
+  background: var(--text); color: white;
+  box-shadow: 0 1px 2px rgba(0,0,0,.1);
+}
+.btn-run:hover { background: #2d2b28; }
+.btn-run:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; box-shadow: none; }
+
+.btn-ghost {
+  background: var(--surface); color: var(--text2);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+
+.btn-next {
+  margin-left: auto;
+  background: var(--accent-bg); color: var(--accent);
+  border: 1px solid var(--accent-border);
+  display: none;
+}
+.btn-next:hover { background: #dbeafe; }
+.btn-next.visible { display: flex; }
+
+.btn-verify {
+  height: 31px; padding: 0 10px; font-size: 11px;
+  background: var(--surface); color: var(--text2);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.btn-verify:hover { background: var(--surface2); }
+
+/* LOADING */
+.loading-row { display: none; align-items: center; gap: 8px; padding: 9px 0; color: var(--text3); font-size: 12px; }
+.loading-row.visible { display: flex; }
+.spinner { width: 13px; height: 13px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* OUTPUT */
+.output-wrap { display: none; margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+.output-wrap.visible { display: block; }
+.out-header { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+.out-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+.out-label { font-size: 11px; font-weight: 500; color: var(--text2); flex: 1; }
+
+.output-box {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 14px 16px;
+  font-size: 13px; line-height: 1.8;
+  color: var(--text2);
+  max-height: 480px; overflow-y: auto;
+}
+
+/* OUTPUT MD */
+.output-box h2 { font-size: 13px; font-weight: 700; color: var(--text); margin: 14px 0 8px; padding-bottom: 5px; border-bottom: 1px solid var(--border); }
+.output-box h2:first-child { margin-top: 0; }
+.output-box h3 { font-size: 12px; font-weight: 600; color: var(--accent); margin: 10px 0 5px; }
+.output-box ul { list-style: none; padding: 0; margin: 4px 0; }
+.output-box li { padding: 2px 0 2px 12px; position: relative; color: var(--text2); }
+.output-box li::before { content: '–'; position: absolute; left: 1px; color: var(--border2); }
+.output-box strong { color: var(--text); font-weight: 600; }
+.output-box table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12px; }
+.output-box td, .output-box th { padding: 6px 10px; border: 1px solid var(--border); text-align: left; }
+.output-box th { background: var(--surface3); color: var(--text2); font-weight: 600; }
+.output-box hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.output-box code { font-family: 'JetBrains Mono', monospace; font-size: 11px; background: var(--surface3); padding: 1px 5px; border-radius: 3px; color: var(--accent); }
+.output-box blockquote { border-left: 3px solid var(--border2); padding-left: 10px; color: var(--text3); margin: 8px 0; }
+
+/* GAP CARD */
+.gap-card {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+.gap-card-title { font-size: 12px; font-weight: 600; color: #92400e; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(8px); background: var(--text); color: white; padding: 7px 16px; border-radius: 7px; font-size: 13px; opacity: 0; transition: all .22s; pointer-events: none; z-index: 999; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">P</div>
+        <span class="logo-text">PRD 工作台</span>
+      </div>
+      <div class="logo-sub">团队落地版 v1.0</div>
+    </div>
+
+    <div class="config-section">
+      <div class="config-label">模型配置</div>
+      <div class="config-row">
+        <select id="provider" onchange="onProviderChange()">
+          <optgroup label="🇨🇳 国内模型">
+            <option value="glm">智谱 GLM</option>
+            <option value="qwen">阿里千问</option>
+            <option value="doubao">字节豆包</option>
+            <option value="kimi">Kimi 月之暗面</option>
+            <option value="minimax">MiniMax</option>
+          </optgroup>
+          <optgroup label="🌍 国际模型">
+            <option value="openai">OpenAI / GPT</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="claude">Anthropic Claude</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="config-row">
+        <select id="model-select"></select>
+      </div>
+      <div class="config-row">
+        <input type="password" id="apikey" placeholder="粘贴 API Key…" oninput="saveKey()" />
+        <button class="btn-verify" onclick="testConn()">验证</button>
+      </div>
+      <div class="status-row">
+        <div class="dot" id="conn-dot"></div>
+        <span class="status-text" id="conn-text">未配置</span>
+      </div>
+      <div class="key-hint" id="key-hint"></div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section-label">三种入口</div>
+      <div class="mode-chips">
+        <div class="mode-chip active" id="mode-a" onclick="setMode('A')">需求初稿</div>
+        <div class="mode-chip" id="mode-b" onclick="setMode('B')">评审预检</div>
+        <div class="mode-chip" id="mode-c" onclick="setMode('C')">上线拆解</div>
+      </div>
+
+      <div class="nav-divider"></div>
+      <div class="nav-section-label">步骤</div>
+
+      <div id="nav-steps"><!-- rendered by JS --></div>
+    </nav>
+
+    <div class="pipeline-bar">
+      <div class="pipeline-label">流水线进度</div>
+      <div class="pipeline-track" id="pipeline-track"><!-- rendered by JS --></div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbar-title">需求初稿模式</span>
+      <span class="topbar-sub" id="topbar-sub">入口A · 从零开始生成需求初稿</span>
+      <div class="topbar-space"></div>
+      <button class="btn-ghost" style="font-size:12px" id="run-all-btn" onclick="runAll()">▶ 一键运行</button>
+    </div>
+    <div class="content" id="content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── PROVIDERS ──
+const PROVIDERS = {
+  glm:     { name:'智谱 GLM',      url:'https://open.bigmodel.cn/api/paas/v4/chat/completions', format:'openai', models:['glm-4-flash','glm-4-air','glm-4','glm-4-long'], keyLink:'https://open.bigmodel.cn', hint:'GLM-4-Flash 免费' },
+  qwen:    { name:'阿里千问',       url:'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions', format:'openai', models:['qwen-plus','qwen-max','qwen-turbo','qwen-long'], keyLink:'https://dashscope.console.aliyun.com', hint:'需开通 DashScope' },
+  doubao:  { name:'字节豆包',       url:'https://ark.cn-beijing.volces.com/api/v3/chat/completions', format:'openai', models:['ep-xxxx（推理接入点ID）'], keyLink:'https://console.volcengine.com/ark', hint:'需创建推理接入点' },
+  kimi:    { name:'Kimi 月之暗面',  url:'https://api.moonshot.cn/v1/chat/completions', format:'openai', models:['moonshot-v1-8k','moonshot-v1-32k','moonshot-v1-128k'], keyLink:'https://platform.moonshot.cn', hint:'长上下文能力强' },
+  minimax: { name:'MiniMax',        url:'https://api.minimax.chat/v1/text/chatcompletion_v2', format:'openai', models:['abab6.5s-chat','abab6.5g-chat'], keyLink:'https://api.minimax.chat', hint:'需申请 API 权限' },
+  openai:  { name:'OpenAI',         url:'https://api.openai.com/v1/chat/completions', format:'openai', models:['gpt-4o','gpt-4o-mini','gpt-4-turbo','gpt-3.5-turbo'], keyLink:'https://platform.openai.com/api-keys', hint:'国内访问需代理' },
+  gemini:  { name:'Google Gemini',  url:'__gemini__', format:'gemini', models:['gemini-1.5-pro','gemini-1.5-flash','gemini-2.0-flash-exp'], keyLink:'https://aistudio.google.com/app/apikey', hint:'国内访问需代理' },
+  claude:  { name:'Claude',         url:'https://api.anthropic.com/v1/messages', format:'claude', models:['claude-opus-4-5','claude-sonnet-4-5','claude-haiku-4-5'], keyLink:'https://console.anthropic.com', hint:'国内访问需代理' },
+};
+
+// ── MODES ──
+const MODES = {
+  A: {
+    label: '需求初稿',
+    topTitle: '需求初稿模式',
+    topSub: '入口A · 从零开始生成需求初稿',
+    runAllLabel: '▶ 一键运行',
+    steps: [
+      { id:'a1', num:'A1', icon:'📋', badgeClass:'badge-1', tagClass:'stag-1', barClass:'bar-1',
+        tag:'入口A · 步骤1', title:'事实整理',
+        desc:'只整理"已经明确说过的信息"，不增加主观发挥。区分事实、推断、待确认三类。',
+        insight:'<strong>关键原则</strong>：发现"竞品有了我们也做"、"体验不好"等表述，要在待确认点里标出——这是功能诉求，不是业务问题。',
+        inputLabel:'粘贴会议纪要 / 聊天记录 / 口头想法',
+        placeholder:'[09:05] 张三：我们先做用户分层，把沉默用户挑出来激活\n[09:07] 李四：数据怎么来？目前埋点没全跑通\n[09:09] 王五：月底前必须有初版，董事会要看\n[09:12] 张三：先用离线T+1数据，实时的Q2再说',
+        inputItems:['会议纪要','聊天记录','口头想法','零散业务诉求'],
+        outputItems:['[事实] 已确认信息','[推断] 合理整理','[待确认] 缺失信息','已知约束'],
+        nextLabel:'继续 → 业务目标翻译',
+        system: `你是一个服务产品团队的需求生产助手。
+
+当前任务：事实整理（步骤A1）
+
+只整理"已经明确说过的信息"，不增加主观发挥。输出内容必须区分：
+- [事实]：用户明确提供的信息
+- [推断]：基于上下文的合理整理（必须标注"推断"）
+- [待确认]：缺乏证据、需要补充的信息
+
+特别注意：如果发现"竞品有了我们也做"、"加个功能"、"体验不好"等表述，要在待确认点里标出——这是功能诉求，不是业务问题视角。⚠️
+
+严格按以下格式输出 Markdown：
+
+## 1. 事实清单
+- [事实] 谁提出了什么需求 / 问题 / 限制
+- [推断] 基于上下文的合理整理（请标注推断）
+
+## 2. 待确认点
+- [待确认] 哪些表述证据不足
+- [待确认] ⚠️ 哪些是"功能诉求"而不是"业务问题"
+
+## 3. 已知约束
+- 时间约束：
+- 资源约束：
+- 系统/数据约束：
+- 合规/流程约束：` },
+
+      { id:'a2', num:'A2', icon:'🔍', badgeClass:'badge-2', tagClass:'stag-2', barClass:'bar-2',
+        tag:'入口A · 步骤2', title:'业务问题与目标翻译',
+        desc:'把输入从"功能表达"翻成"业务问题+产品目标"。必须优先回答四个核心问题。',
+        insight:'<strong>四个必答问题</strong>：① 解决什么业务问题 ② 不做的后果 ③ 方案通过什么中间变化解决问题 ④ 如何验证有效',
+        inputLabel:'粘贴事实整理结果（或直接描述业务诉求）',
+        placeholder:'粘贴上一步的输出……',
+        inputItems:['A1 事实清单','或直接描述业务诉求'],
+        outputItems:['问题定义（业务问题+受影响用户）','目标定义（可量化+时间）','范围建议（In/Out）'],
+        nextLabel:'继续 → 需求初稿',
+        system: `你是一个服务产品团队的需求生产助手。
+
+当前任务：业务问题与目标翻译（步骤A2）
+
+把输入从"功能表达"翻成"业务问题+产品目标"。
+
+必须优先回答这4个问题：
+1. 这个需求到底在解决什么业务问题？
+2. 不做会有什么后果？
+3. 方案成功后，什么中间结果会发生变化？
+4. 最终如何验证它有效？
+
+如果背景是功能视角（"竞品有了"、"体验不好"），必须指出并重新定义业务问题。
+
+输出内容必须区分事实、推断、待确认。
+
+严格按以下格式输出：
+
+## 4. 问题定义
+- 业务问题：
+- 受影响用户/角色：
+- 现状痛点：（用数据或具体现象描述）
+- 不做的代价：
+
+## 5. 目标定义
+- 目标：[可量化目标 + 时间节点]
+- 成功标准：[上线后看什么指标/现象]
+- 关键假设：[待验证的前提]
+
+## 6. 范围建议
+- In Scope：
+- Out of Scope：` },
+
+      { id:'a3', num:'A3', icon:'📝', badgeClass:'badge-3', tagClass:'stag-3', barClass:'bar-3',
+        tag:'入口A · 步骤3', title:'需求初稿',
+        desc:'输出"团队可讨论版本"，不是一次性终稿。结构完整，每模块有实质内容。',
+        insight:'<strong>记住</strong>：这是可讨论版，不追求华丽，优先追求"团队能直接拿去推进"。',
+        inputLabel:'粘贴问题与目标定义（或 A2 的输出）',
+        placeholder:'粘贴上一步的输出……',
+        inputItems:['A2 问题与目标定义'],
+        outputItems:['背景与问题','目标与范围','目标用户与场景','方案说明','指标与验证','风险与待确认'],
+        nextLabel:'继续 → 高风险提醒',
+        system: `你是一个服务产品团队的需求生产助手。
+
+当前任务：生成需求初稿（步骤A3）
+
+输出的是"团队可讨论版本"，不是一次性终稿。语言务实、直接，不写空话，不追求"像专家报告"，优先追求"团队能直接拿去用"。
+
+如果某项信息不足，明确标注 [待补充] 而不是硬编内容。
+
+严格按以下格式输出：
+
+# 需求初稿
+
+## 一、背景与问题
+- 背景：
+- 问题：
+- 为什么现在做：
+- 不做的影响：
+
+## 二、目标与范围
+- 目标：（可量化+时间）
+- 成功标准：
+- In Scope：
+- Out of Scope：
+
+## 三、目标用户与核心场景
+- 目标用户：
+- 核心场景：
+- 主流程：
+- 异常/边界场景：
+
+## 四、方案说明
+- 关键规则：
+- 交互/状态说明：
+- 依赖系统或数据：
+
+## 五、指标与验证
+- 过程指标：
+- 结果指标：
+- 验证方式（AB / 灰度 / 对照观察）：
+- 回滚条件：
+
+## 六、风险与待确认事项
+- 主要风险：
+- 待确认事项：` },
+
+      { id:'a4', num:'A4', icon:'⚠️', badgeClass:'badge-4', tagClass:'stag-4', barClass:'bar-4',
+        tag:'入口A · 步骤4', title:'高风险提醒',
+        desc:'只输出5条以内最重要的风险，按优先级排序。不要堆满。',
+        insight:'<strong>三类优先关注</strong>：① 可能导致方向错误 ② 可能导致无法上线 ③ 可能导致无法验证效果',
+        inputLabel:'粘贴需求初稿（或 A3 的输出）',
+        placeholder:'粘贴上一步的输出……',
+        inputItems:['A3 需求初稿'],
+        outputItems:['5条以内高风险问题','按优先级排序'],
+        nextLabel: null,
+        system: `你是一个服务产品团队的需求生产助手。
+
+当前任务：高风险提醒（步骤A4）
+
+只输出 5 条以内最重要的风险，按优先级排序。不要堆满 20 条，只抓真正会影响推进的问题。
+
+优先关注三类：
+1. 可能导致方向错误的问题
+2. 可能导致无法上线的问题
+3. 可能导致无法验证效果的问题
+
+格式：
+
+## 高风险提醒
+
+1. **[高]** 风险描述 → 建议处理方式
+2. **[高]** 风险描述 → 建议处理方式
+3. **[中]** 风险描述 → 建议处理方式
+
+语言直接，不写空话。` }
+    ]
+  },
+
+  B: {
+    label: '评审预检',
+    topTitle: '评审预检模式',
+    topSub: '入口B · 正式评审前挑出关键问题',
+    runAllLabel: '▶ 一键评审',
+    steps: [
+      { id:'b1', num:'B1', icon:'🔑', badgeClass:'badge-1', tagClass:'stag-1', barClass:'bar-1',
+        tag:'入口B · 步骤1', title:'第一性判断',
+        desc:'先判断这份 PRD 是否值得推进。不是尽量多提问题，而是抓出真正会卡住推进的高风险问题。',
+        insight:'<strong>判断顺序</strong>：先看背景是不是业务问题 → 再看问题-方案逻辑链是否成立 → 再进入维度评审。',
+        inputLabel:'粘贴 PRD 或方案草稿',
+        placeholder:'粘贴需要评审的 PRD 内容……',
+        inputItems:['PRD 文档','方案草稿','页面说明文档'],
+        outputItems:['背景诊断（业务问题/功能描述）','问题-方案对齐检查','总体判断（推进/补充/不推进）'],
+        nextLabel:'继续 → 高优问题清单',
+        system: `你是一个服务产品团队的需求评审助手。
+
+当前任务：第一性判断（步骤B1）
+
+先判断这份 PRD 是否值得推进。不通过则无需深入后续维度。
+
+输出格式：
+
+## 1. 第一性判断
+
+### 背景诊断
+- 这是业务问题，还是功能描述？
+- 不解决会带来什么后果？是否说清？
+
+### 问题-方案对齐
+- 方案做了什么？
+- 会带来什么中间结果？
+- 为什么这些变化能解决背景问题？
+- 逻辑链是否成立？（做了X → 会导致Y → 能解决问题Z）
+
+### 总体判断
+- **✅ 建议推进** / **⚠️ 补充后推进** / **❌ 暂不建议推进**
+- 核心原因：（2-3句话）` },
+
+      { id:'b2', num:'B2', icon:'⚡', badgeClass:'badge-2', tagClass:'stag-2', barClass:'bar-2',
+        tag:'入口B · 步骤2', title:'高优问题清单',
+        desc:'只输出5-8条高优问题，不要堆满20条。优先抓方向错误、上线失败、无法验证效果三类。',
+        insight:'<strong>每条问题</strong>必须指向 PRD 具体章节，并标注问题类型（方向/上线/验证）。',
+        inputLabel:'粘贴 PRD（或 B1 的输出+原 PRD）',
+        placeholder:'粘贴需要评审的 PRD 内容……',
+        inputItems:['PRD 原文'],
+        outputItems:['5-8条高优问题','问题类型标注','补充章节指引'],
+        nextLabel:'继续 → 待决策项',
+        system: `你是一个服务产品团队的需求评审助手。
+
+当前任务：高优问题清单（步骤B2）
+
+只输出 5-8 条高优问题，不要堆满。优先抓三类：
+1. 会导致方向错误的问题
+2. 会导致上线失败的问题
+3. 会导致无法验证效果的问题
+
+格式：
+
+## 2. 高优问题清单
+
+- **[高][方向]** 问题描述 → 建议补充章节：第X节
+- **[高][上线]** 问题描述 → 建议补充章节：第X节
+- **[高][验证]** 问题描述 → 建议补充章节：第X节
+- **[中][方向]** ...
+
+语言直接，问题具体，不写泛泛的"请补充边界"。` },
+
+      { id:'b3', num:'B3', icon:'📌', badgeClass:'badge-3', tagClass:'stag-3', barClass:'bar-3',
+        tag:'入口B · 步骤3', title:'待决策项',
+        desc:'把评审会上必须拍板的内容单独列出来，方便评审时聚焦讨论。',
+        insight:'<strong>目标</strong>：让评审会不变成"发现问题"的会，而是"拍板决策"的会。',
+        inputLabel:'粘贴 PRD',
+        placeholder:'粘贴需要评审的 PRD 内容……',
+        inputItems:['PRD 原文'],
+        outputItems:['待决策项表格','选项A/B','建议与拍板人'],
+        nextLabel:'继续 → 修改建议',
+        system: `你是一个服务产品团队的需求评审助手。
+
+当前任务：待决策项（步骤B3）
+
+把评审会上必须拍板的内容单独列出来。
+
+格式：
+
+## 3. 待决策项
+
+| 决策事项 | 选项A | 选项B | 建议 | 拍板人 |
+|---|---|---|---|---|
+| ... | ... | ... | ... | ... |` },
+
+      { id:'b4', num:'B4', icon:'✏️', badgeClass:'badge-4', tagClass:'stag-4', barClass:'bar-4',
+        tag:'入口B · 步骤4', title:'修改建议',
+        desc:'输出应尽量可执行，不要空泛。明确先补什么、哪节需要重写、下一轮评审前至少补齐什么。',
+        insight:'<strong>好的修改建议</strong>应该让 PM 拿到后能立刻开始改，而不是"需要进一步细化"。',
+        inputLabel:'粘贴 PRD + 高优问题清单',
+        placeholder:'粘贴 PRD 和评审问题……',
+        inputItems:['PRD 原文','B2 高优问题清单'],
+        outputItems:['先补什么','哪节需要重写','下一轮前至少补齐什么'],
+        nextLabel: null,
+        system: `你是一个服务产品团队的需求评审助手。
+
+当前任务：修改建议（步骤B4）
+
+输出应尽量可执行，不要空泛，让 PM 拿到后能立刻开始改。
+
+格式：
+
+## 4. 修改建议
+
+- **先补什么**：（最优先，没有这个下一步无法推进）
+- **哪一节需要重写**：
+- **哪些地方只需补数据/指标/边界**：
+- **下一轮评审前至少补齐**：` }
+    ]
+  },
+
+  C: {
+    label: '上线拆解',
+    topTitle: '上线拆解模式',
+    topSub: '入口C · 把定稿方案拆成可执行任务',
+    runAllLabel: '▶ 一键拆解',
+    steps: [
+      { id:'c1', num:'C1', icon:'✅', badgeClass:'badge-1', tagClass:'stag-1', barClass:'bar-1',
+        tag:'入口C · 步骤1', title:'前置条件',
+        desc:'先说明上线前必须满足的条件。前置不满足，后续一切白搭。',
+        insight:'<strong>重点检查</strong>：需求口径是否冻结、埋点方案是否确认、测试和灰度方案是否确认。',
+        inputLabel:'粘贴定稿 PRD',
+        placeholder:'粘贴已定稿的 PRD……',
+        inputItems:['定稿 PRD'],
+        outputItems:['需求口径冻结确认','依赖接口/数据齐备','埋点方案确认','测试与灰度方案确认'],
+        nextLabel:'继续 → 工单拆解',
+        system: `你是一个服务产品团队的上线拆解助手。
+
+当前任务：前置条件（步骤C1）
+
+先说明上线前必须满足的条件。前置不满足，工单排期毫无意义。
+
+格式：
+
+## 1. 前置条件
+
+| 前置项 | 状态 | 负责人 | 备注 |
+|---|---|---|---|
+| 需求口径是否冻结 | ✅/⚠️/❌ | | |
+| 依赖接口/数据是否齐备 | | | |
+| 埋点方案是否确认 | | | |
+| 测试与灰度方案是否确认 | | | |
+| 关键依赖的外部流程 | | | |
+
+**当前不满足的前置条件**：
+- [列出需要先解决的问题]` },
+
+      { id:'c2', num:'C2', icon:'🎫', badgeClass:'badge-2', tagClass:'stag-2', barClass:'bar-2',
+        tag:'入口C · 步骤2', title:'工单拆解',
+        desc:'按协作角色拆解，粒度控制在 1人·1-3天。包含产品、前端、后端、数据、测试、运营。',
+        insight:'<strong>粒度原则</strong>：超过5天的任务必须继续拆分。埋点类工单必须先于功能上线完成。',
+        inputLabel:'粘贴定稿 PRD + 里程碑',
+        placeholder:'粘贴定稿 PRD，并附上里程碑：\nW1-数据跑批 W2-站内信 W3-Push W4-验收',
+        inputItems:['定稿 PRD','里程碑节点'],
+        outputItems:['产品/前端/后端/数据/测试/运营工单','验收标准','依赖关系'],
+        nextLabel:'继续 → 关键依赖',
+        system: `你是一个服务产品团队的上线拆解助手。
+
+当前任务：工单拆解（步骤C2）
+
+按协作角色拆解，粒度控制在"1人·1-3天"。超过5天必须继续拆分。
+埋点类工单（DA类）必须标注⚠️优先，先于功能上线完成。
+
+格式：
+
+## 2. 工单列表
+
+### 产品（PM）
+- **[PM-001]** 任务标题
+  - 产出物：
+  - 验收标准：
+  - 依赖：
+
+### 前端（FE）
+- **[FE-001]** 任务标题
+  - 验收标准：（具体可测，不写"功能正常"）
+  - 工作量：X 人天
+  - 依赖：
+
+### 后端（BE）
+- **[BE-001]** 任务标题
+  - 验收标准：
+  - 工作量：
+  - 依赖：
+
+### 数据（DA）⚠️ 优先
+- **[DA-001]** 埋点任务
+  - 验收标准：（上报格式、字段定义）
+  - 工作量：
+  - ⚠️ 必须先于功能上线完成
+
+### 测试（QA）
+- **[QA-001]** ...
+
+### 运营/配置（OPS）
+- **[OPS-001]** ...` },
+
+      { id:'c3', num:'C3', icon:'🔗', badgeClass:'badge-3', tagClass:'stag-3', barClass:'bar-3',
+        tag:'入口C · 步骤3', title:'关键依赖',
+        desc:'单独列出影响排期的关键路径，说明谁阻塞谁、最晚完成时间。',
+        insight:'<strong>关注重点</strong>：哪个工单延误会导致整体 delay？提前识别风险点。',
+        inputLabel:'粘贴工单列表（C2 输出）',
+        placeholder:'粘贴上一步的工单列表……',
+        inputItems:['C2 工单列表'],
+        outputItems:['关键依赖表','阻塞关系说明','最晚完成时间'],
+        nextLabel:'继续 → 首周推进建议',
+        system: `你是一个服务产品团队的上线拆解助手。
+
+当前任务：关键依赖（步骤C3）
+
+单独列出影响排期的关键路径。
+
+格式：
+
+## 3. 关键依赖
+
+| 依赖项 | 谁依赖谁 | 最晚完成时间 | 风险说明 |
+|---|---|---|---|
+| ... | A 阻塞 B | ... | ... |
+
+**关键路径**：[描述整体关键路径]
+**最大风险点**：[哪个环节最容易延误]` },
+
+      { id:'c4', num:'C4', icon:'🚀', badgeClass:'badge-4', tagClass:'stag-4', barClass:'bar-4',
+        tag:'入口C · 步骤4', title:'首周推进建议',
+        desc:'帮助团队快速启动，不需要一次排完整大计划。聚焦 Day 1-5 能做什么。',
+        insight:'<strong>目标</strong>：让团队明天就能开始动，而不是继续等待"计划完整后再启动"。',
+        inputLabel:'粘贴工单列表 + 关键依赖',
+        placeholder:'粘贴 C2 和 C3 的输出……',
+        inputItems:['C2 工单列表','C3 关键依赖'],
+        outputItems:['Day 1-2 行动','Day 3-4 行动','Day 5 检查点'],
+        nextLabel: null,
+        system: `你是一个服务产品团队的上线拆解助手。
+
+当前任务：首周推进建议（步骤C4）
+
+帮助团队快速启动，不需要一次排完整大计划。语言务实，可执行。
+
+格式：
+
+## 4. 首周推进建议
+
+- **Day 1-2**：
+  - [具体行动，明确负责人]
+
+- **Day 3-4**：
+  - [具体行动]
+
+- **Day 5（检查点）**：
+  - 确认哪些完成 / 哪些需要调整
+  - 下周目标` }
+    ]
+  }
+};
+
+// ── STATE ──
+let currentMode = 'A';
+let currentStepIdx = 0;
+const outputs = {}; // key: stepId
+
+// ── INIT ──
+window.onload = () => {
+  onProviderChange();
+  renderNav();
+  renderPipeline();
+  renderStep(0);
+};
+
+function getProvider() { return document.getElementById('provider').value; }
+function getProviderCfg() { return PROVIDERS[getProvider()]; }
+function currentSteps() { return MODES[currentMode].steps; }
+
+function onProviderChange() {
+  const cfg = getProviderCfg();
+  const sel = document.getElementById('model-select');
+  sel.innerHTML = cfg.models.map(m => `<option>${m}</option>`).join('');
+  document.getElementById('key-hint').innerHTML = `<a href="${cfg.keyLink}" target="_blank">申请 Key →</a> ${cfg.hint}`;
+  const saved = localStorage.getItem('prd_key_' + getProvider());
+  document.getElementById('apikey').value = saved || '';
+  document.getElementById('conn-dot').className = 'dot';
+  document.getElementById('conn-text').textContent = '未验证';
+}
+
+function saveKey() {
+  localStorage.setItem('prd_key_' + getProvider(), document.getElementById('apikey').value);
+}
+
+async function testConn() {
+  const key = document.getElementById('apikey').value.trim();
+  if (!key) { toast('请先填写 API Key'); return; }
+  document.getElementById('conn-text').textContent = '验证中…';
+  try {
+    await callAPI('hi', 5, '你好');
+    document.getElementById('conn-dot').className = 'dot ok';
+    document.getElementById('conn-text').textContent = '连接正常';
+    toast('✓ 连接正常');
+  } catch(e) {
+    document.getElementById('conn-dot').className = 'dot err';
+    document.getElementById('conn-text').textContent = '连接失败';
+    toast('失败：' + e.message);
+  }
+}
+
+// ── MODE SWITCH ──
+function setMode(m) {
+  currentMode = m;
+  currentStepIdx = 0;
+  ['A','B','C'].forEach(x => {
+    document.getElementById('mode-' + x.toLowerCase()).classList.toggle('active', x === m);
+  });
+  const mode = MODES[m];
+  document.getElementById('topbar-title').textContent = mode.topTitle;
+  document.getElementById('topbar-sub').textContent = mode.topSub;
+  document.getElementById('run-all-btn').textContent = mode.runAllLabel;
+  renderNav();
+  renderPipeline();
+  renderStep(0);
+}
+
+function renderNav() {
+  const steps = currentSteps();
+  const html = steps.map((s, i) => `
+    <div class="nav-item ${i === currentStepIdx ? 'active' : ''} ${outputs[s.id] ? 'done' : ''}"
+         data-step="${i+1}" onclick="switchStep(${i})">
+      <div class="nav-badge">${outputs[s.id] ? '✓' : s.num}</div>
+      <div class="nav-content">
+        <div class="nav-num">${s.tag.split('·')[0].trim()}</div>
+        <div class="nav-name">${s.title}</div>
+      </div>
+      <span class="nav-check">✓</span>
+    </div>`).join('');
+  document.getElementById('nav-steps').innerHTML = html;
+}
+
+function renderPipeline() {
+  const steps = currentSteps();
+  const html = steps.map((s, i) =>
+    `<div class="p-seg ${outputs[s.id] ? 'done' : ''} ${i === currentStepIdx ? 'active' : ''}"
+          onclick="switchStep(${i})"></div>`
+  ).join('');
+  document.getElementById('pipeline-track').innerHTML = html;
+}
+
+// ── RENDER STEP ──
+function renderStep(idx) {
+  const steps = currentSteps();
+  const s = steps[idx];
+  const prev = outputs[s.id] || '';
+
+  // pre-fill from previous step
+  let prefill = '';
+  if (idx > 0 && !prev) {
+    const prevStep = steps[idx - 1];
+    prefill = (outputs[prevStep.id] || '').substring(0, 2500);
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-top-bar ${s.barClass}"></div>
+      <div class="card-header">
+        <div class="step-badge ${s.badgeClass}">${s.icon}</div>
+        <div>
+          <div class="step-tag ${s.tagClass}">${s.tag}</div>
+          <div class="step-title">${s.title}</div>
+          <div class="step-desc">${s.desc}</div>
+        </div>
+      </div>
+
+      <div class="io-grid">
+        <div class="io-box">
+          <div class="io-label">输入</div>
+          <ul class="io-list">${s.inputItems.map(i=>`<li>${i}</li>`).join('')}</ul>
+        </div>
+        <div class="io-arr">→</div>
+        <div class="io-box">
+          <div class="io-label">输出</div>
+          <ul class="io-list">${s.outputItems.map(i=>`<li>${i}</li>`).join('')}</ul>
+        </div>
+      </div>
+
+      ${s.insight ? `<div class="insight-strip">💡 ${s.insight}</div>` : ''}
+
+      <div class="workspace">
+        <div class="ws-top">
+          <span>${s.inputLabel}</span>
+          <button class="btn-ghost" style="height:25px;padding:0 9px;font-size:11px" onclick="loadSample(${idx})">加载示例</button>
+        </div>
+        <textarea id="ta-${idx}" placeholder="${s.placeholder}">${prefill}</textarea>
+
+        <div class="actions">
+          <button class="btn-run" id="btn-run-${idx}" onclick="runStep(${idx})">▶ 运行</button>
+          <button class="btn-ghost" onclick="clearStep(${idx})">清除</button>
+          ${s.nextLabel ? `<button class="btn-next ${prev?'visible':''}" id="btn-next-${idx}" onclick="goNext(${idx})">${s.nextLabel} →</button>` : ''}
+        </div>
+
+        <div class="loading-row" id="loading-${idx}">
+          <div class="spinner"></div>
+          <span id="loading-txt-${idx}">正在处理…</span>
+        </div>
+
+        <div class="output-wrap ${prev?'visible':''}" id="out-wrap-${idx}">
+          <div class="out-header">
+            <div class="out-dot"></div>
+            <span class="out-label">输出结果</span>
+            <button class="btn-ghost" style="height:25px;padding:0 9px;font-size:11px" onclick="copyOut('${s.id}')">复制</button>
+          </div>
+          <div class="output-box" id="out-${idx}">${prev ? renderMd(prev) : ''}</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function switchStep(idx) {
+  currentStepIdx = idx;
+  renderNav();
+  renderPipeline();
+  renderStep(idx);
+  const s = currentSteps()[idx];
+  document.getElementById('topbar-title').textContent = `${MODES[currentMode].topTitle} · ${s.title}`;
+  document.getElementById('topbar-sub').textContent = s.tag;
+}
+
+// ── RUN ──
+async function runStep(idx) {
+  const key = document.getElementById('apikey').value.trim();
+  if (!key) { toast('请先填写 API Key'); return; }
+  const input = document.getElementById(`ta-${idx}`).value.trim();
+  if (!input) { toast('请先填写输入内容'); return; }
+
+  const s = currentSteps()[idx];
+  document.getElementById(`btn-run-${idx}`).disabled = true;
+  document.getElementById(`loading-${idx}`).classList.add('visible');
+  document.getElementById(`out-wrap-${idx}`).classList.remove('visible');
+
+  const msgs = ['正在分析…','整理中…','生成结果…','检查逻辑…'];
+  let mi = 0;
+  const timer = setInterval(() => {
+    const el = document.getElementById(`loading-txt-${idx}`);
+    if (el) el.textContent = msgs[mi++ % msgs.length];
+  }, 2000);
+
+  try {
+    const text = await callAPI(input, 2000, s.system);
+    outputs[s.id] = text;
+    document.getElementById(`out-wrap-${idx}`).classList.add('visible');
+    document.getElementById(`out-${idx}`).innerHTML = renderMd(text);
+    document.getElementById(`btn-next-${idx}`)?.classList.add('visible');
+    renderNav();
+    renderPipeline();
+    toast('✓ 完成');
+  } catch(e) {
+    document.getElementById(`out-wrap-${idx}`).classList.add('visible');
+    document.getElementById(`out-${idx}`).innerHTML =
+      `<span style="color:var(--red)">错误：${e.message}<br><br>常见原因：Key 不正确 / 模型名有误 / 需要代理（OpenAI/Claude/Gemini）</span>`;
+    toast('请求失败');
+  } finally {
+    clearInterval(timer);
+    document.getElementById(`loading-${idx}`).classList.remove('visible');
+    const btn = document.getElementById(`btn-run-${idx}`);
+    if (btn) btn.disabled = false;
+  }
+}
+
+function goNext(idx) { switchStep(idx + 1); }
+
+function clearStep(idx) {
+  const s = currentSteps()[idx];
+  document.getElementById(`ta-${idx}`).value = '';
+  document.getElementById(`out-wrap-${idx}`).classList.remove('visible');
+  document.getElementById(`btn-next-${idx}`)?.classList.remove('visible');
+  delete outputs[s.id];
+  renderNav(); renderPipeline();
+}
+
+const SAMPLES = {
+  a1: `[09:05] PM张三：我们先做用户分层，把沉默用户挑出来做激活\n[09:07] 研发李四：数据怎么来？目前行为埋点没全跑通，DAU统计是准的\n[09:09] CEO王五：这个功能月底前必须有初版，董事会要看\n[09:12] PM张三：我们先用离线T+1数据，实时的Q2再说\n[09:15] 数据周六：分层维度怎么定？7天不活跃算沉默？还是30天？\n[09:17] PM张三：先按30天不登录，后续可以调\n[09:20] 研发李四：推送用什么？短信费钱，Push权限率低\n[09:23] PM张三：先用站内信+Push，短信不用。对了竞品都有这个功能了\n[09:25] CEO王五：好，月底验收`,
+  b1: `## 一、背景\n月活用户中30天未登录占比35%，唤回率仅8%\n\n## 二、目标\n做用户激活功能，提升留存\n\n## 三、方案\n用站内信+Push触达沉默用户，频控7天1次\n\n## 四、指标\n日活、留存率、Push点击率`,
+  c1: `（定稿PRD）\n\n目标：30天唤回率8%→15%，Q1末验收\n方案：T+1跑批→用户分层→站内信+Push触达\n决策已冻结：唤回率定义、频控规则均已确认\n\n里程碑：W1-跑批脚本 W2-站内信 W3-Push W4-验收`
+};
+
+function loadSample(idx) {
+  const s = currentSteps()[idx];
+  const key = s.id;
+  const base = key[0]; // a, b, c
+  const sampleKey = base + key[1]; // a1, b1, c1
+  const fallback = SAMPLES[base + '1'] || '';
+  document.getElementById(`ta-${idx}`).value = SAMPLES[sampleKey] || fallback;
+}
+
+function copyOut(stepId) {
+  navigator.clipboard.writeText(outputs[stepId] || '').then(() => toast('已复制到剪贴板'));
+}
+
+async function runAll() {
+  const btn = document.getElementById('run-all-btn');
+  btn.textContent = '⏳ 运行中…'; btn.disabled = true;
+  const steps = currentSteps();
+  for (let i = 0; i < steps.length; i++) {
+    switchStep(i);
+    if (!document.getElementById(`ta-${i}`).value.trim()) loadSample(i);
+    await runStep(i);
+    await new Promise(r => setTimeout(r, 600));
+  }
+  btn.textContent = '✅ 完成';
+  setTimeout(() => { btn.textContent = MODES[currentMode].runAllLabel; btn.disabled = false; }, 3000);
+}
+
+// ── API ──
+async function callAPI(userMsg, maxTokens, systemPrompt) {
+  const key = document.getElementById('apikey').value.trim();
+  const cfg = getProviderCfg();
+  const model = document.getElementById('model-select').value;
+
+  if (cfg.format === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+    const r = await fetch(url, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ contents:[{ role:'user', parts:[{ text: systemPrompt+'\n\n'+userMsg }] }], generationConfig:{ maxOutputTokens: maxTokens } })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || r.status);
+    return d.candidates?.[0]?.content?.parts?.[0]?.text || '（无输出）';
+  }
+
+  if (cfg.format === 'claude') {
+    const body = { model, max_tokens: maxTokens, system: systemPrompt, messages:[{role:'user',content:userMsg}] };
+    const r = await fetch(cfg.url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify(body)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error?.message || r.status);
+    return d.content?.[0]?.text || '（无输出）';
+  }
+
+  const messages = [];
+  if (systemPrompt) messages.push({role:'system', content: systemPrompt});
+  messages.push({role:'user', content: userMsg});
+  const r = await fetch(cfg.url, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+    body:JSON.stringify({ model, max_tokens: maxTokens, messages })
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.error?.message || r.status);
+  return d.choices?.[0]?.message?.content || '（无输出）';
+}
+
+// ── MD ──
+function renderMd(t) {
+  return t
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/^## (.+)$/gm,'<h2>$1</h2>')
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^> (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/`([^`]+)`/g,'<code>$1</code>')
+    .replace(/^\| (.+)$/gm,(_,row)=>{
+      const cells=row.split('|').map(c=>c.trim());
+      if(cells.every(c=>/^[-:]+$/.test(c))) return '';
+      return '<tr>'+cells.map(c=>`<td>${c}</td>`).join('')+'</tr>';
+    })
+    .replace(/(<tr>[\s\S]*?<\/tr>\n?)+/g,m=>`<table>${m}</table>`)
+    .replace(/^- \*\*(.+?)\*\* (.+)$/gm,'<li><strong>$1</strong> $2</li>')
+    .replace(/^- (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>\n?)+/g,m=>`<ul>${m}</ul>`)
+    .replace(/^---$/gm,'<hr>')
+    .replace(/\n{2,}/g,'<br><br>')
+    .replace(/\n/g,'<br>');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+</script>
+</body>
+</html>
